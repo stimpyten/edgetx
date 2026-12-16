@@ -33,6 +33,11 @@
 
 extern mutex_handle_t audioMutex;
 
+#if defined(VARIO_SMOOTH)
+#include "vario_synth.h"
+extern VarioSynth varioSynth;
+#endif
+
 // Only first quadrant values - other quadrants calulated taking advantage of symmetry in sine wave.
 const int16_t sineValues[] =
 {
@@ -64,12 +69,12 @@ const int16_t sineValues[] =
     15967, 15977, 15985, 15991, 15996, 15999, 16000,
 };
 
-#if defined(CLI)
+#if defined(CLI) || defined(VARIO_SMOOTH)
 // Distortion-free first-quadrant sine LUT (16000 * sin(i * (PI/2)/256)),
 // selected on demand for a clean reference tone (CLI "beep"). The default
 // sineValues[] above keeps its historical harmonics, which sound better for
-// the vario and general beeps. Only built when the CLI is enabled, so the
-// flash-constrained (no-CLI) targets don't pay for a table they never use.
+// general beeps. Only built when the CLI or the smooth vario (which uses it
+// for a clean tone) is enabled, so other targets don't pay for it.
 const int16_t pureSineValues[] =
 {
     0, 98, 196, 295, 393, 491, 589, 687, 785, 883,
@@ -99,7 +104,7 @@ const int16_t pureSineValues[] =
     15923, 15932, 15941, 15949, 15957, 15964, 15970, 15976, 15981, 15985,
     15989, 15992, 15995, 15997, 15999, 16000, 16000,
 };
-#endif // CLI
+#endif // CLI || VARIO_SMOOTH
 
 #define SINE_INDEX_Q1 256
 #define SINE_INDEX_Q2 512
@@ -740,6 +745,22 @@ void AudioQueue::wakeup()
       size = max(size, result);
       fade += 1;
     }
+
+#if defined(VARIO_SMOOTH)
+    // mix the smooth vario (keeps the stream running while it is active)
+    {
+      static int16_t varioSamples[AUDIO_BUFFER_SIZE];
+      varioSynth.sineQuarter = sineValues;
+      varioSynth.pureSineQuarter = pureSineValues;
+      if (varioSynth.render(varioSamples, AUDIO_BUFFER_SIZE,
+                            g_eeGeneral.varioVolume)) {
+        for (uint32_t i = 0; i < AUDIO_BUFFER_SIZE; i++)
+          mixSample(&buffer->data[i], varioSamples[i], fade);
+        size = AUDIO_BUFFER_SIZE;
+        fade += 1;
+      }
+    }
+#endif
 
     // mix the background context
     if (isFunctionActive(FUNCTION_BACKGND_MUSIC) && !isFunctionActive(FUNCTION_BACKGND_MUSIC_PAUSE)) {

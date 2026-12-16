@@ -72,6 +72,7 @@ class TelemetryItem
     };
 
     int8_t timeout; // for detection of sensor loss
+    uint8_t frames; // incremented on every received value (vario filter)
 
     union {
       struct {
@@ -148,6 +149,7 @@ class TelemetryItem
 
     inline void setFresh()
     {
+      frames++;
       timeout = TELEMETRY_SENSOR_TIMEOUT_START;
     }
 

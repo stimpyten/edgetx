@@ -1,6 +1,7 @@
 set(TIMERS 3 CACHE STRING "Timers count (2 or 3)")
 set_property(CACHE TIMERS PROPERTY STRINGS 2 3)
 option(CLI "Command Line Interface" OFF)
+option(VARIO_SMOOTH "Smooth vario: filtered, steady cadence, click-free tone" OFF)
 option(ENABLE_SERIAL_PASSTHROUGH "Enable serial passthrough" OFF)
 option(DEBUG "Debug mode" OFF)
 option(LOG_TELEMETRY "Telemetry Logs on SD card" OFF)
@@ -165,6 +166,10 @@ if(DEBUG_BLUETOOTH)
   endif()
 endif()
 
+if(VARIO_SMOOTH)
+  add_definitions(-DVARIO_SMOOTH)
+endif()
+
 if(CLI)
   add_definitions(-DCLI)
   set(FIRMWARE_SRC ${FIRMWARE_SRC} cli.cpp)
@@ -304,6 +309,7 @@ set(SRC
   telemetry/spektrum.cpp
   crc.cpp
   vario.cpp
+  vario_synth.cpp
   )
 
 set(FIRMWARE_TARGET_SRC

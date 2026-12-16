@@ -21,6 +21,31 @@
 
 #include "edgetx.h"
 
+#if defined(VARIO_SMOOTH)
+#include "vario_synth.h"
+
+VarioSynth varioSynth(AUDIO_SAMPLE_RATE);
+
+// Smooth vario: only hand the climb rate to the synth; filtering, cadence
+// and tone generation run in the audio task (see vario_synth.cpp).
+void varioWakeup()
+{
+  if (isFunctionActive(FUNCTION_VARIO) && g_model.varioData.source) {
+    uint8_t item = g_model.varioData.source - 1;
+    if (item < MAX_TELEMETRY_SENSORS && telemetryItems[item].isAvailable()) {
+      const TelemetryItem& ti = telemetryItems[item];
+      // same scaling as the classic vario below: cm/s
+      int32_t cms =
+          ti.value * g_model.telemetrySensors[item].getPrecMultiplier();
+      varioSynth.publish(cms, ti.frames);
+      return;
+    }
+  }
+  varioSynth.publishNone();
+}
+
+#else
+
 void varioWakeup()
 {
   if (isFunctionActive(FUNCTION_VARIO)) {
@@ -68,3 +93,4 @@ void varioWakeup()
   }
 }
 
+#endif // VARIO_SMOOTH
