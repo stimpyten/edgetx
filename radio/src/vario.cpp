@@ -23,8 +23,16 @@
 
 #if defined(VARIO_SMOOTH)
 #include "vario_synth.h"
+#include "vario_settings.h"
 
 VarioSynth varioSynth(AUDIO_SAMPLE_RATE);
+
+// Called by the audio task before each buffer: takes over the current
+// model settings (cheap, and changes in the setup screen apply at once).
+void varioSmoothUpdateParams()
+{
+  varioSettingsToParams(g_model.varioData, varioSynth.params);
+}
 
 // Smooth vario: only hand the climb rate to the synth; filtering, cadence
 // and tone generation run in the audio task (see vario_synth.cpp).

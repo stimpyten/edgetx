@@ -36,6 +36,7 @@ extern mutex_handle_t audioMutex;
 #if defined(VARIO_SMOOTH)
 #include "vario_synth.h"
 extern VarioSynth varioSynth;
+void varioSmoothUpdateParams();
 #endif
 
 // Only first quadrant values - other quadrants calulated taking advantage of symmetry in sine wave.
@@ -752,6 +753,7 @@ void AudioQueue::wakeup()
       static int16_t varioSamples[AUDIO_BUFFER_SIZE];
       varioSynth.sineQuarter = sineValues;
       varioSynth.pureSineQuarter = pureSineValues;
+      varioSmoothUpdateParams();
       if (varioSynth.render(varioSamples, AUDIO_BUFFER_SIZE,
                             g_eeGeneral.varioVolume)) {
         for (uint32_t i = 0; i < AUDIO_BUFFER_SIZE; i++)

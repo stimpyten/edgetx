@@ -1146,3 +1146,31 @@
 #if defined(COLORLCD) || defined(AFHDS3)
 #define STR_FLYSKY_PULSE_PROTO currentLangStrings->STR_FLYSKY_PULSE_PROTO
 #endif
+
+// Smooth vario (VARIO_SMOOTH)
+#define STR_VARIO_SMOOTH currentLangStrings->STR_VARIO_SMOOTH
+#define STR_VS_TAU currentLangStrings->STR_VS_TAU
+#define STR_VS_DEMA currentLangStrings->STR_VS_DEMA
+#define STR_VS_EARLY currentLangStrings->STR_VS_EARLY
+#define STR_VS_CLIMB_ON currentLangStrings->STR_VS_CLIMB_ON
+#define STR_VS_SINK_ON currentLangStrings->STR_VS_SINK_ON
+#define STR_VS_HYST currentLangStrings->STR_VS_HYST
+#define STR_VS_F0 currentLangStrings->STR_VS_F0
+#define STR_VS_F_SLOPE currentLangStrings->STR_VS_F_SLOPE
+#define STR_VS_F_MAX currentLangStrings->STR_VS_F_MAX
+#define STR_VS_PERIOD_0 currentLangStrings->STR_VS_PERIOD_0
+#define STR_VS_PERIOD_MAX currentLangStrings->STR_VS_PERIOD_MAX
+#define STR_VS_V_MAX currentLangStrings->STR_VS_V_MAX
+#define STR_VS_DUTY currentLangStrings->STR_VS_DUTY
+#define STR_VS_SINK_PULSED currentLangStrings->STR_VS_SINK_PULSED
+#define STR_VS_SINK_F_HI currentLangStrings->STR_VS_SINK_F_HI
+#define STR_VS_SINK_F_LO currentLangStrings->STR_VS_SINK_F_LO
+#define STR_VS_SINK_MAX currentLangStrings->STR_VS_SINK_MAX
+#define STR_VS_SINK_PERIOD_HI currentLangStrings->STR_VS_SINK_PERIOD_HI
+#define STR_VS_SINK_PERIOD_LO currentLangStrings->STR_VS_SINK_PERIOD_LO
+#define STR_VS_SINK_DUTY currentLangStrings->STR_VS_SINK_DUTY
+#define STR_VS_TIMEOUT currentLangStrings->STR_VS_TIMEOUT
+#define STR_VS_FADE currentLangStrings->STR_VS_FADE
+#define STR_VS_GAIN currentLangStrings->STR_VS_GAIN
+#define STR_VS_PURE currentLangStrings->STR_VS_PURE
+#define STR_VS_DEFAULTS currentLangStrings->STR_VS_DEFAULTS

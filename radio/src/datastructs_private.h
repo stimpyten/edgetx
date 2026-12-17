@@ -459,6 +459,34 @@ PACK(struct VarioData {
   int8_t  centerMin;
   int8_t  min;
   int8_t  max;
+  // Smooth vario (VARIO_SMOOTH). Every value is stored as an offset from
+  // its default in the unit given, so 0 is the default and models from
+  // older versions load with the defaults (see vario_settings.cpp).
+  int8_t  tau;          // 0.05 s
+  int8_t  climbOn;      // 0.05 m/s
+  int8_t  sinkOn;       // 0.1 m/s
+  int8_t  hyst;         // 0.01 m/s
+  int8_t  f0;           // 10 Hz
+  int8_t  fSlope;       // 10 Hz per m/s
+  int8_t  fMax;         // 50 Hz
+  int8_t  periodAt0;    // 10 ms
+  int8_t  periodAtMax;  // 10 ms
+  int8_t  vMax;         // 0.1 m/s
+  int8_t  duty;         // 5 %
+  int8_t  sinkFreqHi;   // 10 Hz
+  int8_t  sinkFreqLo;   // 10 Hz
+  int8_t  sinkMax;      // 0.1 m/s
+  int8_t  sinkPeriodHi; // 10 ms
+  int8_t  sinkPeriodLo; // 10 ms
+  int8_t  sinkDuty;     // 5 %
+  int8_t  timeout;      // 0.1 s
+  int8_t  fadeMs;       // 1 ms
+  int8_t  gain;         // 0.5
+  uint8_t dema:1;
+  uint8_t noEarlyStart:1;
+  uint8_t sinkPulsed:1;
+  uint8_t harmonicTone:1;
+  uint8_t spare:4 SKIP;
 });
 
 /*

@@ -310,6 +310,7 @@ set(SRC
   crc.cpp
   vario.cpp
   vario_synth.cpp
+  vario_settings.cpp
   )
 
 set(FIRMWARE_TARGET_SRC

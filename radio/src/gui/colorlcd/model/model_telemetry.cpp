@@ -33,6 +33,12 @@
 #include "textedit.h"
 #include "toggleswitch.h"
 
+#if defined(VARIO_SMOOTH)
+#include <memory>
+
+#include "vario_settings.h"
+#endif
+
 #define SET_DIRTY() storageDirty(EE_MODEL)
 
 #define ETX_STATE_VALUE_SMALL_FONT LV_STATE_USER_1
@@ -906,6 +912,96 @@ void ModelTelemetryPage::buildSensorList(int8_t focusSensorIndex)
     lastKnownIndex = MAX_TELEMETRY_SENSORS;
 }
 
+#if defined(VARIO_SMOOTH)
+// Settings of the smooth vario (stored per model in VarioData)
+static void buildSmoothVario(Window* window, FlexGridLayout& grid)
+{
+  const char* const labels[VS_COUNT] = {
+      STR_VS_TAU,          STR_VS_CLIMB_ON,       STR_VS_SINK_ON,
+      STR_VS_HYST,         STR_VS_F0,             STR_VS_F_SLOPE,
+      STR_VS_F_MAX,        STR_VS_PERIOD_0,       STR_VS_PERIOD_MAX,
+      STR_VS_V_MAX,        STR_VS_DUTY,           STR_VS_SINK_F_HI,
+      STR_VS_SINK_F_LO,    STR_VS_SINK_MAX,       STR_VS_SINK_PERIOD_HI,
+      STR_VS_SINK_PERIOD_LO, STR_VS_SINK_DUTY,    STR_VS_TIMEOUT,
+      STR_VS_FADE,         STR_VS_GAIN,
+  };
+  auto edits = std::make_shared<std::vector<NumberEdit*>>();
+
+  auto toggle = [&](const char* label, std::function<uint8_t()> get,
+                    std::function<void(uint8_t)> set) {
+    auto line = window->newLine(grid);
+    line->padLeft(PAD_LARGE);
+    new StaticText(line, rect_t{}, label);
+    return new ToggleSwitch(line, rect_t{}, get, set);
+  };
+  auto number = [&](int idx) {
+    const VarioSetting& vs = varioSettings[idx];
+    auto line = window->newLine(grid);
+    line->padLeft(PAD_LARGE);
+    new StaticText(line, rect_t{}, labels[idx]);
+    LcdFlags prec = vs.prec == 2 ? PREC2 : (vs.prec == 1 ? PREC1 : 0);
+    auto ed = new NumberEdit(
+        line, rect_t{}, vs.vmin, vs.vmax,
+        [=]() { return varioSettingGet(g_model.varioData, idx); },
+        [=](int v) {
+          varioSettingSet(g_model.varioData, idx, v);
+          SET_DIRTY();
+        },
+        prec);
+    ed->setStep(vs.step);
+    ed->setDefault(vs.def);
+    ed->setSuffix(std::string(" ") + vs.unit);
+    edits->push_back(ed);
+  };
+
+  // Climb
+  number(VS_TAU);
+  auto dema = toggle(STR_VS_DEMA, GET_SET_DEFAULT(g_model.varioData.dema));
+  auto early = toggle(STR_VS_EARLY,
+                      GET_SET_INVERTED(g_model.varioData.noEarlyStart));
+  number(VS_CLIMB_ON);
+  number(VS_HYST);
+  number(VS_F0);
+  number(VS_F_SLOPE);
+  number(VS_F_MAX);
+  number(VS_PERIOD_0);
+  number(VS_PERIOD_MAX);
+  number(VS_V_MAX);
+  number(VS_DUTY);
+  // Sink
+  number(VS_SINK_ON);
+  number(VS_SINK_MAX);
+  number(VS_SINK_F_HI);
+  number(VS_SINK_F_LO);
+  auto pulsed = toggle(STR_VS_SINK_PULSED,
+                       GET_SET_DEFAULT(g_model.varioData.sinkPulsed));
+  number(VS_SINK_PERIOD_HI);
+  number(VS_SINK_PERIOD_LO);
+  number(VS_SINK_DUTY);
+  // Sound
+  number(VS_FADE);
+  auto pure = toggle(STR_VS_PURE,
+                     GET_SET_INVERTED(g_model.varioData.harmonicTone));
+  number(VS_GAIN);
+  number(VS_TIMEOUT);
+
+  auto line = window->newLine(grid);
+  line->padLeft(PAD_LARGE);
+  new TextButton(line, rect_t{}, STR_VS_DEFAULTS, [=]() -> uint8_t {
+    VarioData& d = g_model.varioData;
+    for (int i = 0; i < VS_COUNT; i++) d.*(varioSettings[i].field) = 0;
+    d.dema = d.noEarlyStart = d.sinkPulsed = d.harmonicTone = 0;
+    SET_DIRTY();
+    for (auto ed : *edits) ed->update();
+    dema->update();
+    early->update();
+    pulsed->update();
+    pure->update();
+    return 0;
+  });
+}
+#endif
+
 void ModelTelemetryPage::build(Window* window)
 {
   window->padAll(PAD_TINY);
@@ -1035,6 +1131,9 @@ void ModelTelemetryPage::build(Window* window)
     return qr.rem == 0 && isVarioSensorAvailable(qr.quot + 1);
   });
 
+#if defined(VARIO_SMOOTH)
+  buildSmoothVario(window, grid);
+#else
   line = window->newLine(grid5);
   line->padLeft(PAD_LARGE);
   new StaticText(line, rect_t{}, STR_RANGE);
@@ -1067,6 +1166,7 @@ void ModelTelemetryPage::build(Window* window)
 
   new Choice(line, rect_t{}, STR_VVARIOCENTER, 0, 1,
              GET_SET_DEFAULT(g_model.varioData.centerSilent));
+#endif
 
   // Don't call this before the 'discover' button has been created
   buildSensorList(-1);

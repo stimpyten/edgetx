@@ -40,7 +40,7 @@
 static inline void check_struct()
 {
   CHKSIZE(CurveRef, 2);
-  CHKSIZE(VarioData, 5);
+  CHKSIZE(VarioData, 26);
   CHKSIZE(MixData, 21);
   CHKSIZE(ExpoData, 19);
   CHKSIZE(SwashRingData, 8);
@@ -108,41 +108,41 @@ static inline void check_struct()
 #endif
 
 #if defined(RADIO_TPRO) || defined(RADIO_TPROV2) || defined(RADIO_BUMBLEBEE)
-  CHKSIZE(ModelData, 6547);
+  CHKSIZE(ModelData, 6568);
 #elif defined(RADIO_FAMILY_T20)
-  CHKSIZE(ModelData, 6583);
+  CHKSIZE(ModelData, 6604);
 #elif defined(RADIO_GX12)
-  CHKSIZE(ModelData, 6611);
+  CHKSIZE(ModelData, 6632);
 #elif defined(PCBX9E)
-  CHKSIZE(ModelData, 6963);
+  CHKSIZE(ModelData, 6984);
 #elif defined(PCBX9D) || defined(PCBX9DP)
-  CHKSIZE(ModelData, 6962);
+  CHKSIZE(ModelData, 6983);
 #elif defined(RADIO_N14)
-  CHKSIZE(ModelData, 6671);
+  CHKSIZE(ModelData, 6692);
 #elif defined(PCBX7) || defined(PCBXLITE) || defined(PCBX9LITE) || defined(RADIO_T14) || defined(RADIO_T12MAX)
-  CHKSIZE(ModelData, 6521);
+  CHKSIZE(ModelData, 6542);
 #elif defined(PCBPL18)
   #if defined(RADIO_NB4P) || defined(RADIO_NV14_FAMILY)
-    CHKSIZE(ModelData, 7067);
+    CHKSIZE(ModelData, 7088);
   #else
-    CHKSIZE(ModelData, 7069);
+    CHKSIZE(ModelData, 7090);
   #endif
 #elif defined(PCBST16) || defined(RADIO_T15PRO) || defined(RADIO_T15H7) || defined(RADIO_T18H7) || defined(RADIO_TX15) || defined(RADIO_GX15) || defined(RADIO_V15) || defined(RADIO_T22)
-  CHKSIZE(ModelData, 7833);
+  CHKSIZE(ModelData, 7854);
 #elif defined(RADIO_V12) || defined(RADIO_GX10)
-  CHKSIZE(ModelData, 7832);
+  CHKSIZE(ModelData, 7853);
 #elif defined(PCBC14) || defined(RADIO_H17)
-  CHKSIZE(ModelData, 7765);
+  CHKSIZE(ModelData, 7786);
 #elif defined(PCBPA01)
-  CHKSIZE(ModelData, 7774);
+  CHKSIZE(ModelData, 7795);
 #elif defined(RADIO_T15)
-  CHKSIZE(ModelData, 7059);
+  CHKSIZE(ModelData, 7080);
 #elif defined(RADIO_TX16SMK3)
-  CHKSIZE(ModelData, 7834);
+  CHKSIZE(ModelData, 7855);
 #elif defined(RADIO_H7RS)
   // CHKSIZE()
 #elif defined(PCBHORUS)
-  CHKSIZE(ModelData, 7033);
+  CHKSIZE(ModelData, 7054);
 #else
   #error CHKSIZE not set up
 #endif
