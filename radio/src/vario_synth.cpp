@@ -185,7 +185,10 @@ bool VarioSynth::render(int16_t* out, uint32_t n, int volume)
       else sv = -q[1024 - idx];
       float ratio = volRatio;
       if (freq < 330) ratio = ratio * freq * freq / (330.0f * 330.0f);
-      s = (int16_t)(sv * env / ratio);
+      float x = sv * env * params.gain / ratio;
+      if (x > 32767.0f) x = 32767.0f;
+      if (x < -32767.0f) x = -32767.0f;
+      s = (int16_t)x;
     }
     out[i] = s;
   }

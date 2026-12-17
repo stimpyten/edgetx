@@ -48,6 +48,11 @@ struct VarioSynthParams {
   float telemetryTimeout = 1.0f; // s
   uint8_t fadeMs = 10;         // attack / release ramp
   bool pureSine = true;
+  // Output gain. The stock tone peaks at half scale at the loudest vario
+  // volume and its harmonics make it sound louder than a pure sine on the
+  // small radio speakers, so the pure tone needs more level: 4 = +12 dB,
+  // full scale at the loudest volume (clipped, never wrapped).
+  float gain = 4.0f;
 };
 
 class VarioSynth
