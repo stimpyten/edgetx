@@ -1,0 +1,42 @@
+---
+# Test build of the smooth vario for the TX16S (only in the vario-smooth fork branch,
+# not part of the upstream pull request).
+name: Vario smooth test build
+on:
+  push:
+    branches:
+      - 'vario-smooth'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build TX16S with VARIO_SMOOTH
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/edgetx/edgetx-dev:latest
+      volumes:
+        - ${{ github.workspace }}:/src
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Fetch build dependencies
+        uses: ./.github/actions/fetch_deps
+
+      - name: Build tx16s
+        env:
+          FLAVOR: tx16s
+          EXTRA_OPTIONS: -DVARIO_SMOOTH=ON
+          CMAKE_BUILD_PARALLEL_LEVEL: 4
+        run: ./tools/build-gh.sh
+
+      - name: Package firmware
+        uses: actions/upload-artifact@v7
+        with:
+          name: edgetx-tx16s-vario-smooth
+          path: |
+            *.bin
+            *.uf2
+          retention-days: 30
